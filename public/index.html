@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eventara — DSCE Event Management</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- ── TOAST ─────────────────────────────────────────────── -->
+<div id="toast"></div>
+
+<!-- ── NOTIFICATION OVERLAY ──────────────────────────────── -->
+<div class="overlay" id="notifOverlay" onclick="if(event.target===this)closeNotif()">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-hd">
+      <h3 style="font-family:Syne;font-weight:700">Notifications</h3>
+      <button class="modal-close" onclick="closeNotif()">✕</button>
+    </div>
+    <div class="modal-bd">
+      <div id="notifContent"><p class="empty"><span class="empty-icon">🔔</span><br>Loading…</p></div>
+      <button class="btn btn-outline btn-sm" style="width:100%;justify-content:center;margin-top:10px" onclick="markAllRead()">Mark all as read</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── EVENT DETAIL MODAL ─────────────────────────────────── -->
+<div class="overlay" id="eventOverlay" onclick="if(event.target===this)closeEventModal()">
+  <div class="modal"><div class="modal-hd"><div id="ev-modal-tag"></div><button class="modal-close" onclick="closeEventModal()">✕</button></div><div class="modal-bd" id="ev-modal-body"></div></div>
+</div>
+
+<!-- ── CONFIRM MODAL ─────────────────────────────────────── -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-hd"><h3 id="confirm-title" style="font-family:Syne;font-weight:700"></h3><button class="modal-close" onclick="closeConfirm()">✕</button></div>
+    <div class="modal-bd">
+      <p id="confirm-msg" style="color:var(--muted);margin-bottom:1.2rem"></p>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-danger btn-md" id="confirm-ok">Confirm</button>
+        <button class="btn btn-outline btn-md" onclick="closeConfirm()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     LANDING PAGE
+═══════════════════════════════════════════════════════════ -->
+<div class="page active" id="page-landing">
+  <nav>
+    <a class="nav-logo" href="#" onclick="navigate('landing')"><span class="logo-mark">◈</span> Eventara</a>
+    <div class="nav-links">
+      <button class="nav-btn on" onclick="navigate('landing')">Home</button>
+      <button class="nav-btn" onclick="navigate('events')">Events</button>
+    </div>
+    <div class="nav-right">
+      <button class="btn btn-outline btn-sm" onclick="navigate('login')">Sign In</button>
+      <button class="btn btn-primary btn-sm" onclick="navigate('register')">Join Free</button>
+    </div>
+  </nav>
+  <div class="hero">
+    <div>
+      <div class="hero-eyebrow">DSCE — Dayananda Sagar College of Engineering</div>
+      <h1>Your Campus<br>Events, <em>Reimagined</em></h1>
+      <p>A centralized digital platform to discover, register, and manage all college events — from tech fests to workshops, powered by a real database.</p>
+      <div class="hero-btns">
+        <button class="btn btn-primary btn-lg" onclick="navigate('events')">Explore Events</button>
+        <button class="btn btn-outline btn-lg" onclick="navigate('register')">Create Account</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="hero-stat-num" id="stat-events">—</div><div class="hero-stat-label">Live Events</div></div>
+        <div><div class="hero-stat-num" id="stat-regs">—</div><div class="hero-stat-label">Registrations</div></div>
+        <div><div class="hero-stat-num">12</div><div class="hero-stat-label">Departments</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-card-stack">
+        <div class="hero-ev-card hc1"><div class="hc-tag">Cultural</div><div class="hc-title">Rhythmica 2025</div><div class="hc-meta"><span>📅 Feb 14</span><span>👥 320/400</span></div><div class="hc-progress"><div class="hc-progress-fill" style="width:80%"></div></div></div>
+        <div class="hero-ev-card hc2"><div class="hc-tag">Tech</div><div class="hc-title">Hackathon 36H</div><div class="hc-meta"><span>📅 Mar 8</span><span>👥 180/200</span></div><div class="hc-progress"><div class="hc-progress-fill" style="width:90%"></div></div></div>
+        <div class="hero-ev-card hc3"><div class="hc-tag">Workshop</div><div class="hc-title">ML Bootcamp</div><div class="hc-meta"><span>📅 Mar 22</span><span>👥 45/60</span></div><div class="hc-progress"><div class="hc-progress-fill" style="width:75%;background:var(--accent2)"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-hd"><div><div class="section-label">Why Eventara</div><div class="section-title">Everything you need</div></div></div>
+    <div class="feat-grid">
+      <div class="feat-card"><div class="feat-icon">🔐</div><div class="feat-title">Secure Authentication</div><div class="feat-desc">Role-based JWT auth for students, organizers, and admins with bcrypt password hashing.</div></div>
+      <div class="feat-card"><div class="feat-icon">⚡</div><div class="feat-title">Real-Time Updates</div><div class="feat-desc">Live seat counters, instant notification delivery, and automatic waitlist promotion.</div></div>
+      <div class="feat-card"><div class="feat-icon">📋</div><div class="feat-title">Approval Workflow</div><div class="feat-desc">Structured multi-step approval process ensures only verified events go live.</div></div>
+      <div class="feat-card"><div class="feat-icon">📊</div><div class="feat-title">Analytics Dashboard</div><div class="feat-desc">Registration stats, category breakdowns, and activity feeds powered by MySQL queries.</div></div>
+      <div class="feat-card"><div class="feat-icon">📄</div><div class="feat-title">Participant Export</div><div class="feat-desc">Organizers can export full participant lists with USN, branch, and contact details.</div></div>
+      <div class="feat-card"><div class="feat-icon">🗃️</div><div class="feat-title">MySQL Backend</div><div class="feat-desc">All data persists in a relational database. No data loss on refresh or restart.</div></div>
+    </div>
+  </div>
+  <div class="cta">
+    <h2>Ready to get started?</h2>
+    <p>Use the test accounts below or create your own</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem">
+      <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:12px 20px;font-size:0.82rem;text-align:left">
+        <div style="color:rgba(255,255,255,0.5);font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Admin</div>
+        <div style="color:#fff;font-weight:500">admin@dsce.edu.in</div>
+        <div style="color:rgba(255,255,255,0.6)">Admin@123</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:12px 20px;font-size:0.82rem;text-align:left">
+        <div style="color:rgba(255,255,255,0.5);font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Organizer</div>
+        <div style="color:#fff;font-weight:500">cseassoc@dsce.edu.in</div>
+        <div style="color:rgba(255,255,255,0.6)">Org@123</div>
+      </div>
+      <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:12px 20px;font-size:0.82rem;text-align:left">
+        <div style="color:rgba(255,255,255,0.5);font-size:0.68rem;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px">Student</div>
+        <div style="color:#fff;font-weight:500">1ds22cs001@dsce.edu.in</div>
+        <div style="color:rgba(255,255,255,0.6)">Student@123</div>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-lg" onclick="navigate('login')">Sign In Now</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     EVENTS PAGE (public)
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-events">
+  <nav>
+    <a class="nav-logo" href="#" onclick="navigate('landing')"><span class="logo-mark">◈</span> Eventara</a>
+    <div class="nav-links"><button class="nav-btn" onclick="navigate('landing')">Home</button><button class="nav-btn on">Events</button></div>
+    <div class="nav-right" id="events-nav-right">
+      <button class="btn btn-outline btn-sm" onclick="navigate('login')">Sign In</button>
+      <button class="btn btn-primary btn-sm" onclick="navigate('register')">Join Free</button>
+    </div>
+  </nav>
+  <div class="section">
+    <div class="section-hd">
+      <div><div class="section-label">All Events</div><div class="section-title">Upcoming at DSCE</div></div>
+      <input type="search" id="searchBox" placeholder="🔍  Search events…" oninput="debouncedSearch()" style="padding:8px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:DM Sans,sans-serif;font-size:0.83rem;background:var(--card);outline:none;width:210px">
+    </div>
+    <div class="filter-row" id="filterRow">
+      <button class="filter-btn on" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" onclick="setFilter('tech',this)">Tech</button>
+      <button class="filter-btn" onclick="setFilter('cultural',this)">Cultural</button>
+      <button class="filter-btn" onclick="setFilter('sports',this)">Sports</button>
+      <button class="filter-btn" onclick="setFilter('workshop',this)">Workshop</button>
+      <button class="filter-btn" onclick="setFilter('seminar',this)">Seminar</button>
+      <button class="filter-btn" onclick="setFilter('fest',this)">Fest</button>
+    </div>
+    <div class="events-grid" id="eventsGrid"><div class="skeleton" style="height:260px;border-radius:14px"></div><div class="skeleton" style="height:260px;border-radius:14px"></div><div class="skeleton" style="height:260px;border-radius:14px"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     LOGIN
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-login">
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-logo"><span>◈</span> Eventara</div>
+      <p style="color:var(--muted);font-size:0.88rem;margin-bottom:1.3rem">Welcome back! Sign in to continue.</p>
+      <div class="fg"><label>Email / USN Email</label><input type="email" id="l-email" placeholder="admin@dsce.edu.in"></div>
+      <div class="fg"><label>Password</label><input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <p id="l-err" class="error-msg" style="margin-bottom:8px"></p>
+      <button class="btn btn-primary btn-md" id="l-btn" style="width:100%;justify-content:center" onclick="doLogin()">Sign In</button>
+      <p style="text-align:center;margin-top:1rem;font-size:0.83rem;color:var(--muted)">No account? <a href="#" onclick="navigate('register')" style="color:var(--accent);font-weight:500">Register here</a></p>
+      <p style="text-align:center;margin-top:6px;font-size:0.8rem"><a href="#" onclick="navigate('landing')" style="color:var(--muted)">← Back to home</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     REGISTER
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-register">
+  <div class="auth-wrap">
+    <div class="auth-box" style="max-width:460px">
+      <div class="auth-logo"><span>◈</span> Eventara</div>
+      <div class="tab-strip">
+        <button class="tab-btn on" onclick="regTab('student',this)">Student</button>
+        <button class="tab-btn" onclick="regTab('organizer',this)">Organizer</button>
+      </div>
+      <div id="reg-student">
+        <div class="frow">
+          <div class="fg"><label>Full Name</label><input type="text" id="rs-name" placeholder="Aditya Sharma"></div>
+          <div class="fg"><label>USN</label><input type="text" id="rs-usn" placeholder="1DS22CS001"></div>
+        </div>
+        <div class="fg"><label>College Email</label><input type="email" id="rs-email" placeholder="1ds22cs001@dsce.edu.in"></div>
+        <div class="frow">
+          <div class="fg"><label>Department</label>
+            <select id="rs-dept"><option>Computer Science</option><option>ECE</option><option>Mechanical</option><option>Civil</option><option>EEE</option><option>ISE</option><option>AIML</option><option>Aerospace</option></select>
+          </div>
+          <div class="fg"><label>Semester</label>
+            <select id="rs-sem"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select>
+          </div>
+        </div>
+        <div class="fg"><label>Phone</label><input type="tel" id="rs-phone" placeholder="9876543210"></div>
+        <div class="fg"><label>Password</label><input type="password" id="rs-pass" placeholder="Min 8 characters"></div>
+      </div>
+      <div id="reg-organizer" style="display:none">
+        <div class="fg"><label>Club / Organization Name</label><input type="text" id="ro-name" placeholder="CSE Association"></div>
+        <div class="fg"><label>Official Email</label><input type="email" id="ro-email" placeholder="cseassoc@dsce.edu.in"></div>
+        <div class="fg"><label>Department</label><input type="text" id="ro-dept" placeholder="Computer Science"></div>
+        <div class="fg"><label>Password</label><input type="password" id="ro-pass" placeholder="Min 8 characters"></div>
+      </div>
+      <p id="r-err" class="error-msg" style="margin-bottom:8px"></p>
+      <button class="btn btn-primary btn-md" id="r-btn" style="width:100%;justify-content:center" onclick="doRegister()">Create Account</button>
+      <p style="text-align:center;margin-top:1rem;font-size:0.83rem;color:var(--muted)">Have an account? <a href="#" onclick="navigate('login')" style="color:var(--accent);font-weight:500">Sign in</a></p>
+      <p style="text-align:center;margin-top:6px;font-size:0.8rem"><a href="#" onclick="navigate('landing')" style="color:var(--muted)">← Back to home</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     STUDENT DASHBOARD
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-student">
+  <nav>
+    <a class="nav-logo"><span class="logo-mark">◈</span> Eventara</a>
+    <div class="nav-links"><button class="nav-btn" onclick="navigate('events')">Browse Events</button></div>
+    <div class="nav-right">
+      <div class="notif-bell-wrap" style="position:relative">
+        <button class="btn btn-ghost btn-sm" onclick="openNotif()" style="font-size:1.05rem">🔔</button>
+        <div class="notif-dot" id="st-notif-dot" style="display:none">0</div>
+        <div class="notif-drop" id="st-notif-drop"></div>
+      </div>
+      <span style="font-size:0.83rem;color:var(--muted)">Hi, <strong id="st-uname">—</strong></span>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+  <div class="dash-layout">
+    <div class="sidebar">
+      <div class="sb-section">
+        <div class="sb-label">Student</div>
+        <button class="sb-item on" onclick="stab('overview',this)"><span class="sb-icon">📊</span> Overview</button>
+        <button class="sb-item" onclick="navigate('events')"><span class="sb-icon">🗓️</span> Browse Events</button>
+        <button class="sb-item" onclick="stab('myregs',this)"><span class="sb-icon">📋</span> My Registrations</button>
+        <button class="sb-item" onclick="stab('profile',this)"><span class="sb-icon">👤</span> Profile</button>
+      </div>
+    </div>
+    <div class="main-area">
+      <div id="st-overview">
+        <div style="margin-bottom:1.5rem"><h2 style="font-family:Syne;font-size:1.4rem;font-weight:700">Welcome back 👋</h2><p style="color:var(--muted);font-size:0.88rem">Here's what's happening around campus</p></div>
+        <div class="kpi-row" style="grid-template-columns:repeat(3,1fr)">
+          <div class="kpi-card"><div class="kpi-icon">🎟️</div><div class="kpi-val" id="st-kpi-regs">—</div><div class="kpi-lbl">Registered Events</div></div>
+          <div class="kpi-card"><div class="kpi-icon">⭐</div><div class="kpi-val" id="st-kpi-upcoming">—</div><div class="kpi-lbl">Upcoming</div></div>
+          <div class="kpi-card"><div class="kpi-icon">✅</div><div class="kpi-val" id="st-kpi-attended">—</div><div class="kpi-lbl">Past</div></div>
+        </div>
+        <div><div style="font-family:Syne;font-weight:600;font-size:0.95rem;margin-bottom:1rem">Upcoming Events</div><div class="events-grid" id="st-rec-events"></div></div>
+      </div>
+      <div id="st-myregs" style="display:none">
+        <div style="margin-bottom:1.5rem"><h2 style="font-family:Syne;font-size:1.4rem;font-weight:700">My Registrations</h2></div>
+        <div id="st-regs-list"></div>
+      </div>
+      <div id="st-profile" style="display:none">
+        <div style="margin-bottom:1.5rem"><h2 style="font-family:Syne;font-size:1.4rem;font-weight:700">Profile</h2></div>
+        <div class="dash-card" style="max-width:460px">
+          <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem">
+            <div id="st-avatar" style="width:52px;height:52px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#fff;font-weight:700;font-family:Syne">?</div>
+            <div><div id="st-pname" style="font-weight:700"></div><div id="st-pmeta" style="font-size:0.78rem;color:var(--muted)"></div></div>
+          </div>
+          <div class="fg"><label>Full Name</label><input type="text" id="p-name"></div>
+          <div class="fg"><label>Phone</label><input type="tel" id="p-phone"></div>
+          <div class="fg"><label>Department</label><input type="text" id="p-dept"></div>
+          <button class="btn btn-primary btn-sm" onclick="saveProfile()">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     ADMIN DASHBOARD
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-admin">
+  <nav>
+    <a class="nav-logo"><span class="logo-mark">◈</span> Eventara <span class="nav-pill" style="background:var(--accent)">ADMIN</span></a>
+    <div class="nav-right">
+      <div class="notif-bell-wrap" style="position:relative">
+        <button class="btn btn-ghost btn-sm" onclick="openNotif()" style="font-size:1.05rem">🔔</button>
+        <div class="notif-dot" id="ad-notif-dot" style="display:none">0</div>
+      </div>
+      <span style="font-size:0.83rem;color:var(--muted)" id="ad-uname"></span>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+  <div class="dash-layout">
+    <div class="sidebar">
+      <div class="sb-section">
+        <div class="sb-label">Management</div>
+        <button class="sb-item on" onclick="atab('overview',this)"><span class="sb-icon">📊</span> Overview</button>
+        <button class="sb-item" onclick="atab('approvals',this)"><span class="sb-icon">✅</span> Approvals <span class="sb-badge" id="sb-pending-count">0</span></button>
+        <button class="sb-item" onclick="atab('allevents',this)"><span class="sb-icon">🗓️</span> All Events</button>
+        <button class="sb-item" onclick="atab('users',this)"><span class="sb-icon">👥</span> Users</button>
+        <button class="sb-item" onclick="atab('createevent',this)"><span class="sb-icon">➕</span> Create Event</button>
+      </div>
+    </div>
+    <div class="main-area">
+      <div id="ad-overview">
+        <div style="margin-bottom:1.5rem"><h2 style="font-family:Syne;font-size:1.4rem;font-weight:700">Dashboard Overview</h2><p style="color:var(--muted);font-size:0.88rem">DSCE Event Management System</p></div>
+        <div class="kpi-row">
+          <div class="kpi-card"><div class="kpi-icon">🗓️</div><div class="kpi-val" id="ad-k-events">—</div><div class="kpi-lbl">Live Events</div></div>
+          <div class="kpi-card"><div class="kpi-icon">👥</div><div class="kpi-val" id="ad-k-students">—</div><div class="kpi-lbl">Students</div></div>
+          <div class="kpi-card"><div class="kpi-icon">🎟️</div><div class="kpi-val" id="ad-k-regs">—</div><div class="kpi-lbl">Registrations</div></div>
+          <div class="kpi-card"><div class="kpi-icon">⏳</div><div class="kpi-val" id="ad-k-pending">—</div><div class="kpi-lbl">Pending Approval</div></div>
+        </div>
+        <div class="dash-grid">
+          <div class="dash-card"><div class="dc-title">Registrations by Category</div><div class="bar-chart" id="ad-bar-chart"></div></div>
+          <div class="dash-card"><div class="dc-title">Recent Activity</div><div id="ad-activity"></div></div>
+        </div>
+      </div>
+      <div id="ad-approvals" style="display:none">
+        <div style="margin-bottom:1.5rem"><h2 style="font-family:Syne;font-size:1.4rem;font-weight:700">Event Approvals</h2><p style="color:var(--muted);font-size:0.88rem">Review and approve submitted events</p></div>
+        <div class="dash-card" id="ad-approvals-list"></div>
+      </div>
+      <div id="ad-allevents" style="display:none">
+        <div style="margin-bottom:1.5rem"><h2 style="font-family:Syne;font-size:1.4rem;font-weight:700">All Events</h2></div>
+        <div class="dash-card" id="ad-events-list"></div>
+      </div>
+      <div id="ad-users" style="display:none">
+        <div style="margin-bottom:1.5rem"><h2 style="font-family:Syne;font-size:1.4rem;font-weight:700">Users</h2></div>
+        <div class="dash-card" id="ad-users-list"></div>
+      </div>
+      <div id="ad-createevent" style="display:none">
+        <div style="margin-bottom:1.5rem"><h2 style="font-family:Syne;font-size:1.4rem;font-weight:700">Create New Event</h2></div>
+        <div class="dash-card" style="max-width:560px" id="create-event-form"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     ORGANIZER DASHBOARD
+═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-organizer">
+  <nav>
+    <a class="nav-logo"><span class="logo-mark">◈</span> Eventara <span class="nav-pill" style="background:var(--accent2)">ORGANIZER</span></a>
+    <div class="nav-right">
+      <div class="notif-bell-wrap" style="position:relative">
+        <button class="btn btn-ghost btn-sm" onclick="openNotif()" style="font-size:1.05rem">🔔</button>
+        <div class="notif-dot" id="og-notif-dot" style="display:none">0</div>
+      </div>
+      <span style="font-size:0.83rem;color:var(--muted)" id="og-uname"></span>
+      <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+  <div class="dash-layout">
+    <div class="sidebar">
+      <div class="sb-section">
+        <div class="sb-label">Organizer</div>
+        <button class="sb-item on" onclick="otab('myevents',this)"><span class="sb-icon">🗓️</span> My Events</button>
+        <button class="sb-item" onclick="otab('submit',this)"><span class="sb-icon">➕</span> Submit Event</button>
+        <button class="sb-item" onclick="otab('participants',this)"><span class="sb-icon">👥</span> Participants</button>
+      </div>
+    </div>
+    <div class="main-area">
+      <div id="og-myevents">
+        <div style="margin-bottom:1.5rem"><h2 style="font-family:Syne;font-size:1.4rem;font-weight:700">My Events</h2></div>
+        <div id="og-events-list"></div>
+      </div>
+      <div id="og-submit" style="display:none">
+        <div style="margin-bottom:1.5rem"><h2 style="font-family:Syne;font-size:1.4rem;font-weight:700">Submit New Event</h2><p style="color:var(--muted);font-size:0.88rem">Submitted events go through admin approval before going live</p></div>
+        <div class="dash-card" style="max-width:560px" id="submit-event-form"></div>
+      </div>
+      <div id="og-participants" style="display:none">
+        <div style="margin-bottom:1.5rem"><h2 style="font-family:Syne;font-size:1.4rem;font-weight:700">Participants</h2></div>
+        <div class="dash-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;flex-wrap:wrap;gap:10px">
+            <select id="og-event-select" style="padding:7px 12px;border:1.5px solid var(--border);border-radius:7px;font-family:DM Sans,sans-serif;font-size:0.83rem" onchange="loadParticipants(this.value)"></select>
+            <button class="btn btn-outline btn-sm" onclick="exportCSV()">⬇ Export CSV</button>
+          </div>
+          <div id="og-participant-table"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
